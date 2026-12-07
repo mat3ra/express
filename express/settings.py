@@ -94,6 +94,7 @@ PARSERS_REGISTRY = {
     "vasp": "express.parsers.apps.vasp.parser.VaspParser",
     "nwchem": "express.parsers.apps.nwchem.parser.NwchemParser",
     "q3": "express.parsers.apps.q3.parser.Q3Parser",
+    "berkeleygw": "express.parsers.apps.berkeleygw.parser.BerkeleyGWParser",
     "structure": "express.parsers.structure.StructureParser",
 }
 
