@@ -5,7 +5,8 @@ The rows run over the k-points of the first band, then over the k-points of the 
 channel in turn. See express.parsers.apps.berkeleygw.settings for the columns.
 """
 
-from typing import Dict, List
+import re
+from typing import Dict, List, Tuple
 
 import numpy as np
 
@@ -72,3 +73,33 @@ def cartesian_to_crystal_kpoints(cartesian_kpoints: np.ndarray, lattice_vectors_
         lattice_vectors_in_bohr (ndarray): lattice vectors a_1, a_2, a_3 as rows, in bohr.
     """
     return cartesian_kpoints @ lattice_vectors_in_bohr.T / (2 * np.pi)
+
+
+def read_number_of_valence_bands(inteqp_input_content: str) -> int:
+    """
+    Returns number_val_bands_fine of an inteqp.x input: the number of valence bands in bandstructure.dat.
+    """
+    match = re.search(settings.NUMBER_OF_VALENCE_BANDS_REGEX, inteqp_input_content, re.MULTILINE)
+    if match is None:
+        raise ValueError(f"number_val_bands_fine not found in {settings.INTEQP_INPUT_FILE}")
+    return int(match.group(1))
+
+
+def get_band_edges(energies_by_spin: Dict[float, np.ndarray], number_of_valence_bands: int) -> Tuple[float, float]:
+    """
+    Returns the valence band maximum and the conduction band minimum (eV) over all spins and k-points.
+
+    Args:
+        energies_by_spin (dict): energies of shape (number of k-points, number of bands), keyed by spin, with the
+            bands in ascending order.
+        number_of_valence_bands (int): number of valence bands, the lowest bands listed.
+    """
+    number_of_bands = next(iter(energies_by_spin.values())).shape[1]
+    if not 0 < number_of_valence_bands < number_of_bands:
+        raise ValueError(
+            f"{number_of_valence_bands} valence bands and at least one conduction band are needed for the band "
+            f"edges; {settings.BAND_STRUCTURE_FILE} has {number_of_bands} bands"
+        )
+    valence_band_maximum = max(energies[:, number_of_valence_bands - 1].max() for energies in energies_by_spin.values())
+    conduction_band_minimum = min(energies[:, number_of_valence_bands].min() for energies in energies_by_spin.values())
+    return float(valence_band_maximum), float(conduction_band_minimum)

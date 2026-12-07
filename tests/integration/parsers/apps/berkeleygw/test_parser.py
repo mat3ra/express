@@ -25,6 +25,8 @@ NUMBER_OF_BANDS = 14
 # maximum) at Γ
 FIRST_BAND_QUASIPARTICLE_ENERGIES = [-6.022549087, -5.979415054]
 VALENCE_BAND_INDEX = 3
+# GW valence band maximum: the highest E(QP) of band 4 (number_val_bands_fine 4 in inteqp.inp), at Γ
+QUASIPARTICLE_VALENCE_BAND_MAXIMUM = 5.821455659
 
 
 class TestBerkeleyGWParser(IntegrationTestBase):
@@ -56,6 +58,9 @@ class TestBerkeleyGWParser(IntegrationTestBase):
         ]
         gamma_point_index = 4 * STEPS_BETWEEN_CORNERS
         self.assertEqual(max(valence_band_energies), valence_band_energies[gamma_point_index])
+
+    def test_berkeleygw_fermi_energy_is_the_quasiparticle_valence_band_maximum(self):
+        self.assertAlmostEqual(self.parser.fermi_energy(), QUASIPARTICLE_VALENCE_BAND_MAXIMUM, places=6)
 
     def test_berkeleygw_band_structure_property(self):
         band_structure = ExPrESS("berkeleygw", work_dir=self.workDir, stdout_file=self.stdoutFile).property(

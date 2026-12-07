@@ -284,3 +284,7 @@ test_berkeleygw_quasiparticle_energies:
 test_berkeleygw_band_structure_property:
   workDir: fixtures/berkeleygw/test-001
   stdoutFile: fixtures/berkeleygw/test-001/inteqp.out
+
+test_berkeleygw_fermi_energy_is_the_quasiparticle_valence_band_maximum:
+  workDir: fixtures/berkeleygw/test-001
+  stdoutFile: fixtures/berkeleygw/test-001/inteqp.out

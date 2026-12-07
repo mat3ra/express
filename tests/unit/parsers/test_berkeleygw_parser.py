@@ -46,6 +46,20 @@ class BerkeleyGWBandStructureFileTest(unittest.TestCase):
         np.testing.assert_allclose(energies_by_spin[0.5], [[-5.5, 1.5], [-4.5, 2.5]])
         np.testing.assert_allclose(energies_by_spin[-0.5], [[-5.6, 1.6], [-4.6, 2.6]])
 
+    def test_band_edges_span_both_spins(self):
+        energies_by_spin = band_structure_file.get_energies_by_spin(self.rows, 2, energy_column=6)
+        # Highest band-1 energy over both spins (-4.5, spin up) and lowest band-2 energy (1.5, spin up)
+        self.assertEqual(band_structure_file.get_band_edges(energies_by_spin, 1), (-4.5, 1.5))
+
+    def test_band_edges_need_a_conduction_band(self):
+        energies_by_spin = band_structure_file.get_energies_by_spin(self.rows, 2, energy_column=6)
+        with self.assertRaisesRegex(ValueError, "at least one conduction band"):
+            band_structure_file.get_band_edges(energies_by_spin, 2)
+
+    def test_reads_number_of_valence_bands_of_the_fine_grid(self):
+        content = "number_val_bands_coarse 6\nnumber_val_bands_fine 4\nnumber_cond_bands_fine 10\n"
+        self.assertEqual(band_structure_file.read_number_of_valence_bands(content), 4)
+
     def test_converts_cartesian_kpoints_to_crystal_coordinates(self):
         # Simple cubic lattice of side 2 pi bohr: the reciprocal vectors have length 1/bohr, so crystal equals Cartesian
         lattice_vectors = 2 * np.pi * np.eye(3)
@@ -69,3 +83,40 @@ class BerkeleyGWParserMissingFilesTest(unittest.TestCase):
             band_structure.write(SPIN_POLARIZED_CONTENT)
         with self.assertRaisesRegex(FileNotFoundError, "mean-field Quantum ESPRESSO"):
             BerkeleyGWParser(work_dir=self.work_dir.name).eigenvalues_at_kpoints()
+
+
+class BerkeleyGWParserFermiEnergyTest(unittest.TestCase):
+    """
+    The GW Fermi energy is the quasiparticle valence band maximum, or undetermined for a metal.
+    """
+
+    def setUp(self):
+        self.work_dir = tempfile.TemporaryDirectory()
+        with open(os.path.join(self.work_dir.name, "bandstructure.dat"), "w") as band_structure:
+            band_structure.write(SPIN_POLARIZED_CONTENT)
+
+    def tearDown(self):
+        self.work_dir.cleanup()
+
+    def write_inteqp_input(self, number_of_valence_bands: int) -> None:
+        with open(os.path.join(self.work_dir.name, "inteqp.inp"), "w") as inteqp_input:
+            inteqp_input.write(f"number_val_bands_fine {number_of_valence_bands}\nnumber_cond_bands_fine 1\n")
+
+    def test_is_the_quasiparticle_valence_band_maximum(self):
+        self.write_inteqp_input(1)
+        self.assertEqual(BerkeleyGWParser(work_dir=self.work_dir.name).fermi_energy(), -4.5)
+
+    def test_is_not_determined_for_a_metal(self):
+        self.write_inteqp_input(1)
+        metal_content = SPIN_POLARIZED_CONTENT.replace(
+            "     1       1     0.10000     0.00000     0.00000   -4.0   -4.5   -0.5",
+            "     1       1     0.10000     0.00000     0.00000   -4.0    3.0    7.0",
+        )
+        with open(os.path.join(self.work_dir.name, "bandstructure.dat"), "w") as band_structure:
+            band_structure.write(metal_content)
+        with self.assertRaisesRegex(ValueError, "metal"):
+            BerkeleyGWParser(work_dir=self.work_dir.name).fermi_energy()
+
+    def test_reports_a_missing_inteqp_input(self):
+        with self.assertRaisesRegex(FileNotFoundError, "inteqp.inp"):
+            BerkeleyGWParser(work_dir=self.work_dir.name).fermi_energy()

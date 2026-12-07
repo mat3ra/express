@@ -49,6 +49,38 @@ class BerkeleyGWParser(BaseParser, ElectronicDataMixin):
         vectors = lattice["vectors"]
         return np.array([vectors["a"], vectors["b"], vectors["c"]]) / Constant.BOHR
 
+    def _read_number_of_valence_bands(self) -> int:
+        """
+        Returns the number of valence bands from the inteqp.x input in the working directory.
+        """
+        file_path = os.path.join(self.work_dir, settings.INTEQP_INPUT_FILE)
+        if not os.path.exists(file_path):
+            raise FileNotFoundError(f"{settings.INTEQP_INPUT_FILE} not found in {self.work_dir}")
+        return band_structure_file.read_number_of_valence_bands(self._get_file_content(file_path))
+
+    def fermi_energy(self) -> float:
+        """
+        Returns the quasiparticle (GW) valence band maximum along the k-path, which takes the place of the Fermi
+        energy for a semiconductor or insulator, as the highest occupied level does in Quantum ESPRESSO.
+
+        Raises ValueError for a metal (no band gap along the k-path): the GW Fermi level needs occupations, which
+        bandstructure.dat does not have.
+
+        Reference:
+            func: express.parsers.mixins.electronic.ElectronicDataMixin.fermi_energy
+        """
+        rows = self._read_band_structure_rows()
+        number_of_kpoints = len(band_structure_file.get_cartesian_kpoints(rows))
+        energies_by_spin = band_structure_file.get_energies_by_spin(
+            rows, number_of_kpoints, settings.QUASIPARTICLE_ENERGY_COLUMN
+        )
+        valence_band_maximum, conduction_band_minimum = band_structure_file.get_band_edges(
+            energies_by_spin, self._read_number_of_valence_bands()
+        )
+        if conduction_band_minimum <= valence_band_maximum:
+            raise ValueError("No band gap along the k-path (metal): the GW Fermi energy is not determined")
+        return valence_band_maximum
+
     def nspins(self) -> int:
         """
         Returns the number of spins.
