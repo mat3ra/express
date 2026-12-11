@@ -32,6 +32,7 @@ SCALAR_PROPERTIES_MANIFEST = {
     "schottky_barrier_height_n": {
         "reference": "express.properties.scalar.scalar_property_context.ScalarPropertyFromContext"
     },
+    "work_function": {"reference": "express.properties.scalar.scalar_property_context.ScalarPropertyFromContext"},
 }
 
 NON_SCALAR_PROPERTIES_MANIFEST = {
