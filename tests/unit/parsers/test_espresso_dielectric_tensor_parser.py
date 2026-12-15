@@ -28,7 +28,7 @@ NAN_CONTENT = """# energy grid [eV]     epsr_x  epsr_y  epsr_z
 """
 
 # Quantum ESPRESSO 6.3 epsilon.x output for an Au(111) slab with the Drude intraband term: fused and overflowed fields
-AU_SLAB_FIXTURE_DIRECTORY = Path("fixtures", "espresso", "v6_3", "test-010")
+AU_SLAB_FIXTURE_DIRECTORY = Path("fixtures", "espresso", "v6_3", "test-011")
 AU_SLAB_NUMBER_OF_ENERGIES = 801
 
 
