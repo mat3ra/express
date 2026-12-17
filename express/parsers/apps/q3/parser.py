@@ -337,7 +337,7 @@ class Q3Parser(BaseParser, IonicDataMixin, ElectronicDataMixin, ReciprocalDataMi
         Reference:
             func: express.parsers.mixins.ionic.IonicDataMixin.initial_lattice_vectors
         """
-        return lattice_vectors_from_material(self._initial_material())
+        return lattice_vectors_from_material(self._material())
 
     def final_lattice_vectors(self):
         """
@@ -346,7 +346,7 @@ class Q3Parser(BaseParser, IonicDataMixin, ElectronicDataMixin, ReciprocalDataMi
         Reference:
             func: express.parsers.mixins.ionic.IonicDataMixin.final_lattice_vectors
         """
-        return lattice_vectors_from_material(self._material())
+        return self.initial_lattice_vectors()
 
     def initial_basis(self):
         """
