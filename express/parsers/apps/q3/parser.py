@@ -226,16 +226,6 @@ class Q3Parser(BaseParser, IonicDataMixin, ElectronicDataMixin, ReciprocalDataMi
         """
         return self._get_results()["structure"]["material"]
 
-    def _initial_material(self):
-        """
-        The first step of the convergence_ionic record when the results hold it, the structure the run computed
-        otherwise.
-        """
-        try:
-            return property_record(self._get_results(), "convergence_ionic")["data"][0]["structure"]
-        except KeyError:
-            return self._material()
-
     def total_energy(self):
         """
         Returns total energy.
@@ -355,7 +345,11 @@ class Q3Parser(BaseParser, IonicDataMixin, ElectronicDataMixin, ReciprocalDataMi
         Reference:
             func: express.parsers.mixins.ionic.IonicDataMixin.initial_basis
         """
-        return basis_from_material(self._initial_material())
+        try:
+            material = property_record(self._get_results(), "convergence_ionic")["data"][0]["structure"]
+        except KeyError:
+            material = self._material()
+        return basis_from_material(material)
 
     def final_basis(self):
         """
