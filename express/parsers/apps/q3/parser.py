@@ -143,7 +143,7 @@ def lattice_vectors_from_material(material: Dict[str, Any]) -> Dict[str, Any]:
             "a": list(vectors["a"]),
             "b": list(vectors["b"]),
             "c": list(vectors["c"]),
-            "alat": material["lattice"]["a"],
+            "alat": 1.0,
         },
         "units": "angstrom",
     }
@@ -151,16 +151,19 @@ def lattice_vectors_from_material(material: Dict[str, Any]) -> Dict[str, Any]:
 
 def basis_from_material(material: Dict[str, Any]) -> Dict[str, Any]:
     """
-    Crystal basis with ids starting at 0, ordered as in the material.
+    Cartesian basis in angstrom (q3 writes crystal), with ids starting at 0, ordered as in the material.
     """
     basis = material["basis"]
+    vectors = material["lattice"]["vectors"]
+    cell = np.array([vectors["a"], vectors["b"], vectors["c"]])
     elements = sorted(basis["elements"], key=lambda element: element["id"])
     coordinates = sorted(basis["coordinates"], key=lambda coordinate: coordinate["id"])
     return {
-        "units": basis.get("units", "crystal"),
+        "units": "angstrom",
         "elements": [{"id": index, "value": element["value"]} for index, element in enumerate(elements)],
         "coordinates": [
-            {"id": index, "value": list(coordinate["value"])} for index, coordinate in enumerate(coordinates)
+            {"id": index, "value": np.dot(coordinate["value"], cell).tolist()}
+            for index, coordinate in enumerate(coordinates)
         ],
     }
 
@@ -222,6 +225,16 @@ class Q3Parser(BaseParser, IonicDataMixin, ElectronicDataMixin, ReciprocalDataMi
         The structure the run computed.
         """
         return self._get_results()["structure"]["material"]
+
+    def _initial_material(self):
+        """
+        The first step of the convergence_ionic record when the results hold it, the structure the run computed
+        otherwise.
+        """
+        try:
+            return property_record(self._get_results(), "convergence_ionic")["data"][0]["structure"]
+        except KeyError:
+            return self._material()
 
     def total_energy(self):
         """
@@ -324,7 +337,7 @@ class Q3Parser(BaseParser, IonicDataMixin, ElectronicDataMixin, ReciprocalDataMi
         Reference:
             func: express.parsers.mixins.ionic.IonicDataMixin.initial_lattice_vectors
         """
-        return lattice_vectors_from_material(self._material())
+        return lattice_vectors_from_material(self._initial_material())
 
     def final_lattice_vectors(self):
         """
@@ -333,7 +346,7 @@ class Q3Parser(BaseParser, IonicDataMixin, ElectronicDataMixin, ReciprocalDataMi
         Reference:
             func: express.parsers.mixins.ionic.IonicDataMixin.final_lattice_vectors
         """
-        return self.initial_lattice_vectors()
+        return lattice_vectors_from_material(self._material())
 
     def initial_basis(self):
         """
@@ -342,7 +355,7 @@ class Q3Parser(BaseParser, IonicDataMixin, ElectronicDataMixin, ReciprocalDataMi
         Reference:
             func: express.parsers.mixins.ionic.IonicDataMixin.initial_basis
         """
-        return basis_from_material(self._material())
+        return basis_from_material(self._initial_material())
 
     def final_basis(self):
         """
@@ -351,7 +364,26 @@ class Q3Parser(BaseParser, IonicDataMixin, ElectronicDataMixin, ReciprocalDataMi
         Reference:
             func: express.parsers.mixins.ionic.IonicDataMixin.final_basis
         """
-        return self.initial_basis()
+        return basis_from_material(self._material())
+
+    def convergence_ionic(self):
+        """
+        Returns convergence ionic.
+
+        Reference:
+            func: express.parsers.mixins.ionic.IonicDataMixin.convergence_ionic
+        """
+        steps = property_record(self._get_results(), "convergence_ionic")["data"]
+        return [
+            {
+                "energy": step["energy"],
+                "structure": {
+                    "lattice": lattice_vectors_from_material(step["structure"]),
+                    "basis": basis_from_material(step["structure"]),
+                },
+            }
+            for step in steps
+        ]
 
     def dos(self):
         """
