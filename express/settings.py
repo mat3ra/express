@@ -32,6 +32,12 @@ SCALAR_PROPERTIES_MANIFEST = {
     "schottky_barrier_height_n": {
         "reference": "express.properties.scalar.scalar_property_context.ScalarPropertyFromContext"
     },
+    "specific_contact_resistivity_p": {
+        "reference": "express.properties.scalar.scalar_property_context.ScalarPropertyFromContext"
+    },
+    "specific_contact_resistivity_n": {
+        "reference": "express.properties.scalar.scalar_property_context.ScalarPropertyFromContext"
+    },
 }
 
 NON_SCALAR_PROPERTIES_MANIFEST = {
@@ -47,6 +53,9 @@ NON_SCALAR_PROPERTIES_MANIFEST = {
         "reference": "express.properties.non_scalar.total_energy_contributions.TotalEnergyContributions"
     },
     "formation_energy_contributions": {
+        "reference": "express.properties.non_scalar.non_scalar_property_context.NonScalarPropertyFromContext"
+    },
+    "effective_mass": {
         "reference": "express.properties.non_scalar.non_scalar_property_context.NonScalarPropertyFromContext"
     },
     "material": {"reference": "express.properties.material.Material"},
