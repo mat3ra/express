@@ -24,7 +24,9 @@ class BandGaps(NonScalarProperty):
         super(BandGaps, self).__init__(name, parser, *args, **kwargs)
 
         self.values = None
-        self.nspins = self.safely_invoke_parser_method("nspins")
+        number_of_spins = self.safely_invoke_parser_method("nspins")
+        # non-collinear runs (nspins = 4) list one set of eigenvalues per k-point, as in BandStructure
+        self.nspins = 1 if number_of_spins == 4 else number_of_spins
         self.ibz_k_points = self.safely_invoke_parser_method("ibz_k_points")
         self.fermi_energy = self.safely_invoke_parser_method("fermi_energy")
         self.band_gaps_direct = self.safely_invoke_parser_method("band_gaps_direct")
