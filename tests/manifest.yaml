@@ -120,6 +120,10 @@ test_espresso_phonon_dispersions:
   workDir: fixtures/espresso/v6_5/test-010
   stdoutFile: fixtures/espresso/v6_5/test-010/normal_modes.out
 
+test_espresso_band_gaps_noncollinear:
+  workDir: fixtures/espresso/v6_5/test-011
+  stdoutFile: fixtures/espresso/v6_5/test-011/pw_bands_soc.out
+
 test_structure_espresso_basis:
   structurePath: fixtures/espresso/v6_5/test-006/pw_scf.in
   structureFormat: espresso-in

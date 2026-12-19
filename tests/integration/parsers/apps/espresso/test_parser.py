@@ -1,5 +1,6 @@
 # ruff: noqa: F403,F405
 from express.parsers.apps.espresso.parser import EspressoParser
+from express.properties.non_scalar.bandgaps import BandGaps
 from tests.fixtures.espresso.v6_5.references import *
 from tests.integration import IntegrationTestBase
 
@@ -70,3 +71,7 @@ class TestEspressoParser(IntegrationTestBase):
 
     def test_espresso_final_basis(self):
         self.assertDeepAlmostEqual(self.parser.final_basis(), FINAL_BASIS, places=2)
+
+    def test_espresso_band_gaps_noncollinear(self):
+        band_gaps = BandGaps("band_gaps", self.parser).serialize_and_validate()
+        self.assertDeepAlmostEqual(band_gaps["values"][1], BAND_GAP_INDIRECT_NONCOLLINEAR, places=4)
