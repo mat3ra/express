@@ -9,6 +9,9 @@ AVERAGE_FILE = "avg.dat"
 HP_FILE = "__prefix__.Hubbard_parameters.dat"  # contains Hubbard U and V parameters
 HP_NN_FILE = "HUBBARD.dat"  # contains Hubbard V parameters for 6 nearest neighbors
 WAVEFUNCTION_FILE = "wf_r.dat"
+# epsilon.x writes each data row of eps{r,i}.dat with the Fortran format (4f15.9): energy and three tensor components
+EPSILON_DAT_NUMBER_OF_FIELDS = 4
+EPSILON_DAT_FIELD_WIDTH = 15
 
 COMMON_REGEX = r"{0}\s+[=:<>]\s*([-+]?\d*\.?\d*([Ee][+-]?\d+)?)"
 DOUBLE_REGEX = GENERAL_REGEX["double_number"]

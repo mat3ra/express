@@ -1,9 +1,10 @@
 import os
 import re
 import io
+import logging
 import numpy as np
 from pathlib import Path
-from typing import Dict, Optional
+from typing import Dict, List, Optional
 
 from express.parsers.utils import find_file
 from express.parsers.settings import Constant, GENERAL_REGEX, ATOMIC_REGEX
@@ -845,19 +846,51 @@ class EspressoTXTParser(BaseTXTParser):
             0.120240481   20.161680126   20.161680158   20.161653237
             0.180360721   20.191532277   20.191532311   20.191505388
 
+        epsilon.x writes the rows as fixed-width Fortran fields (4f15.9), not as whitespace-separated columns. For a
+        metal with the Drude intraband term (`intrasmear`), |eps| near zero energy is 1e3 or more, so a value fills
+        its whole field and fuses with the previous one, or no longer fits and is written as asterisks:
+            0.001000000-3861.134298075-3861.132461237   10.785534417
+            0.001000000******************************    0.535568658
+        See `_epsilon_dat_line_to_values` for how each row is read.
+
         Note:
-            Values can be "NaN" which numpy interprets as np.nan. Hence the np.nan_to_num() call at the end.
+            Values can be "NaN", and an overflowed (asterisk) field is read as NaN. np.nan_to_num() turns both into 0.
+            The row is kept rather than dropped: real and imaginary parts are parsed from separate files, and the
+            viewer plots both against the frequencies of the real part, so both files must keep the same rows.
         """
-        data = None
         try:
-            data = np.loadtxt(
-                dat_file,
-                dtype=np.dtype([("energy", float), ("eps", (float, 3))]),
-                converters=lambda x: np.nan_to_num(float(x)),
-            )
-        except Exception as e:
-            print(e)
+            with open(dat_file) as file:
+                rows = [self._epsilon_dat_line_to_values(line) for line in file if self._is_epsilon_dat_data_line(line)]
+        except (OSError, ValueError) as error:
+            logging.warning(f"Unable to parse the dielectric tensor from {dat_file}: {error}")
+            return None
+        values = np.nan_to_num(np.array(rows, dtype=float).reshape(-1, settings.EPSILON_DAT_NUMBER_OF_FIELDS))
+        data = np.empty(len(values), dtype=np.dtype([("energy", float), ("eps", (float, 3))]))
+        data["energy"] = values[:, 0]
+        data["eps"] = values[:, 1:]
         return data
+
+    @staticmethod
+    def _is_epsilon_dat_data_line(line: str) -> bool:
+        stripped_line = line.strip()
+        return bool(stripped_line) and not stripped_line.startswith("#")
+
+    @staticmethod
+    def _epsilon_dat_line_to_values(line: str) -> List[float]:
+        """Read one data row of eps{r,i}.dat into four floats; an overflowed (asterisk) field becomes NaN.
+
+        A row that splits on whitespace into four numbers is read that way, as before. Otherwise (fused or overflowed
+        fields) it is sliced into fixed-width fields of settings.EPSILON_DAT_FIELD_WIDTH characters.
+        """
+        tokens = line.split()
+        if len(tokens) == settings.EPSILON_DAT_NUMBER_OF_FIELDS:
+            try:
+                return [float(token) for token in tokens]
+            except ValueError:
+                pass
+        width = settings.EPSILON_DAT_FIELD_WIDTH
+        fields = [line[index * width : (index + 1) * width] for index in range(settings.EPSILON_DAT_NUMBER_OF_FIELDS)]
+        return [np.nan if "*" in field else float(field) for field in fields]
 
     def parse_hubbard_u(self) -> Dict[str, list]:
         """
