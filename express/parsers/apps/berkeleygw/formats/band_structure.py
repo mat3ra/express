@@ -1,26 +1,16 @@
 """
-Reads the band structure file (bandstructure.dat) that BerkeleyGW's inteqp.x writes.
+Arranges the rows of a BerkeleyGW band structure file (bandstructure.dat), as BerkeleyGWTXTParser reads them, into
+k-points, energies by spin and band edges.
 
 The rows run over the k-points of the first band, then over the k-points of the next band, and so on, for each spin
 channel in turn. See express.parsers.apps.berkeleygw.settings for the columns.
 """
 
-import re
 from typing import Dict, List, Tuple
 
 import numpy as np
 
 from express.parsers.apps.berkeleygw import settings
-
-
-def read_band_structure_rows(file_path: str) -> np.ndarray:
-    """
-    Returns the numeric rows of a band structure file, of shape (number of rows, 8).
-
-    Args:
-        file_path (str): path to bandstructure.dat.
-    """
-    return np.loadtxt(file_path, comments="#", ndmin=2)
 
 
 def get_spin_channels(rows: np.ndarray) -> List[int]:
@@ -73,16 +63,6 @@ def cartesian_to_crystal_kpoints(cartesian_kpoints: np.ndarray, lattice_vectors_
         lattice_vectors_in_bohr (ndarray): lattice vectors a_1, a_2, a_3 as rows, in bohr.
     """
     return cartesian_kpoints @ lattice_vectors_in_bohr.T / (2 * np.pi)
-
-
-def read_number_of_valence_bands(inteqp_input_content: str) -> int:
-    """
-    Returns number_val_bands_fine of an inteqp.x input: the number of valence bands in bandstructure.dat.
-    """
-    match = re.search(settings.NUMBER_OF_VALENCE_BANDS_REGEX, inteqp_input_content, re.MULTILINE)
-    if match is None:
-        raise ValueError(f"number_val_bands_fine not found in {settings.INTEQP_INPUT_FILE}")
-    return int(match.group(1))
 
 
 def get_band_edges(energies_by_spin: Dict[float, np.ndarray], number_of_valence_bands: int) -> Tuple[float, float]:

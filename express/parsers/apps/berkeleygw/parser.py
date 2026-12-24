@@ -4,7 +4,8 @@ import numpy as np
 
 from express.parsers import BaseParser
 from express.parsers.apps.berkeleygw import settings
-from express.parsers.apps.berkeleygw.formats import band_structure_file
+from express.parsers.apps.berkeleygw.formats import band_structure
+from express.parsers.apps.berkeleygw.formats.txt import BerkeleyGWTXTParser
 from express.parsers.apps.espresso import settings as espresso_settings
 from express.parsers.apps.espresso.formats.xml.xml_factory import find_xml_file
 from express.parsers.apps.espresso.formats.xml.xml_post64 import EspressoXMLParserPostV6_4
@@ -25,15 +26,7 @@ class BerkeleyGWParser(BaseParser, ElectronicDataMixin):
         super().__init__(*args, **kwargs)
         self.work_dir = self.kwargs["work_dir"]
         self.stdout_file = self.kwargs.get("stdout_file")
-
-    def _read_band_structure_rows(self) -> np.ndarray:
-        """
-        Returns the rows of bandstructure.dat in the working directory.
-        """
-        file_path = os.path.join(self.work_dir, settings.BAND_STRUCTURE_FILE)
-        if not os.path.exists(file_path):
-            raise FileNotFoundError(f"{settings.BAND_STRUCTURE_FILE} not found in {self.work_dir}: did inteqp.x run?")
-        return band_structure_file.read_band_structure_rows(file_path)
+        self.txt_parser = BerkeleyGWTXTParser(self.work_dir)
 
     def _lattice_vectors_in_bohr(self) -> np.ndarray:
         """
@@ -56,7 +49,7 @@ class BerkeleyGWParser(BaseParser, ElectronicDataMixin):
         file_path = os.path.join(self.work_dir, settings.INTEQP_INPUT_FILE)
         if not os.path.exists(file_path):
             raise FileNotFoundError(f"{settings.INTEQP_INPUT_FILE} not found in {self.work_dir}")
-        return band_structure_file.read_number_of_valence_bands(self._get_file_content(file_path))
+        return self.txt_parser.number_of_valence_bands(self._get_file_content(file_path))
 
     def fermi_energy(self) -> float:
         """
@@ -69,12 +62,12 @@ class BerkeleyGWParser(BaseParser, ElectronicDataMixin):
         Reference:
             func: express.parsers.mixins.electronic.ElectronicDataMixin.fermi_energy
         """
-        rows = self._read_band_structure_rows()
-        number_of_kpoints = len(band_structure_file.get_cartesian_kpoints(rows))
-        energies_by_spin = band_structure_file.get_energies_by_spin(
+        rows = self.txt_parser.band_structure_rows()
+        number_of_kpoints = len(band_structure.get_cartesian_kpoints(rows))
+        energies_by_spin = band_structure.get_energies_by_spin(
             rows, number_of_kpoints, settings.QUASIPARTICLE_ENERGY_COLUMN
         )
-        valence_band_maximum, conduction_band_minimum = band_structure_file.get_band_edges(
+        valence_band_maximum, conduction_band_minimum = band_structure.get_band_edges(
             energies_by_spin, self._read_number_of_valence_bands()
         )
         if conduction_band_minimum <= valence_band_maximum:
@@ -88,7 +81,7 @@ class BerkeleyGWParser(BaseParser, ElectronicDataMixin):
         Reference:
             func: express.parsers.mixins.electronic.ElectronicDataMixin.nspins
         """
-        return len(band_structure_file.get_spin_channels(self._read_band_structure_rows()))
+        return len(band_structure.get_spin_channels(self.txt_parser.band_structure_rows()))
 
     def eigenvalues_at_kpoints(self) -> list:
         """
@@ -98,12 +91,12 @@ class BerkeleyGWParser(BaseParser, ElectronicDataMixin):
         Reference:
             func: express.parsers.mixins.electronic.ElectronicDataMixin.eigenvalues_at_kpoints
         """
-        rows = self._read_band_structure_rows()
-        cartesian_kpoints = band_structure_file.get_cartesian_kpoints(rows)
-        crystal_kpoints = band_structure_file.cartesian_to_crystal_kpoints(
+        rows = self.txt_parser.band_structure_rows()
+        cartesian_kpoints = band_structure.get_cartesian_kpoints(rows)
+        crystal_kpoints = band_structure.cartesian_to_crystal_kpoints(
             cartesian_kpoints, self._lattice_vectors_in_bohr()
         )
-        energies_by_spin = band_structure_file.get_energies_by_spin(
+        energies_by_spin = band_structure.get_energies_by_spin(
             rows, len(cartesian_kpoints), settings.QUASIPARTICLE_ENERGY_COLUMN
         )
         weight = 1.0 / len(crystal_kpoints)
