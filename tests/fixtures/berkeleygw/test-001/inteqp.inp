@@ -1,0 +1,12 @@
+# Number of occupied bands of the material (4 for silicon: 8 valence electrons, 2 per band)
+number_val_bands_coarse 4
+number_val_bands_fine 4
+
+# Number of unoccupied bands to interpolate
+number_cond_bands_coarse 10
+number_cond_bands_fine 10
+
+# Unfold the coarse grid with the crystal symmetries (WFN_co already holds the full grid, so this
+# only adds equivalent points); use every point of the k-path as given, without unfolding
+use_symmetries_coarse_grid
+no_symmetries_fine_grid

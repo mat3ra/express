@@ -264,3 +264,27 @@ test_espresso_hubbard_v_nn:
 test_nwchem_material_of_a_relaxed_molecule:
   workDir: fixtures/nwchem/test-002
   stdoutFile: fixtures/nwchem/test-002/nwchem-frequency.log
+
+test_berkeleygw_nspins:
+  workDir: fixtures/berkeleygw/test-001
+  stdoutFile: fixtures/berkeleygw/test-001/inteqp.out
+
+test_berkeleygw_number_of_kpoints_and_bands:
+  workDir: fixtures/berkeleygw/test-001
+  stdoutFile: fixtures/berkeleygw/test-001/inteqp.out
+
+test_berkeleygw_kpoints_at_path_corners_in_crystal_coordinates:
+  workDir: fixtures/berkeleygw/test-001
+  stdoutFile: fixtures/berkeleygw/test-001/inteqp.out
+
+test_berkeleygw_quasiparticle_energies:
+  workDir: fixtures/berkeleygw/test-001
+  stdoutFile: fixtures/berkeleygw/test-001/inteqp.out
+
+test_berkeleygw_band_structure_property:
+  workDir: fixtures/berkeleygw/test-001
+  stdoutFile: fixtures/berkeleygw/test-001/inteqp.out
+
+test_berkeleygw_fermi_energy_is_the_quasiparticle_valence_band_maximum:
+  workDir: fixtures/berkeleygw/test-001
+  stdoutFile: fixtures/berkeleygw/test-001/inteqp.out
