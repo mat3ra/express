@@ -1,6 +1,6 @@
 repos:
-  - repo: https://github.com/Exabyte-io/pre-commit-hooks
-    rev: 2023.6.28
+  - repo: https://github.com/mat3ra/pre-commit-hooks
+    rev: 2026.12.29-0
     hooks:
       - id: ruff
       - id: black
