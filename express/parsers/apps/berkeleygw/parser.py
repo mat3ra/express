@@ -1,26 +1,19 @@
 import os
 
-import numpy as np
-
 from express.parsers import BaseParser
 from express.parsers.apps.berkeleygw import settings
 from express.parsers.apps.berkeleygw.formats import band_structure
 from express.parsers.apps.berkeleygw.formats.txt import BerkeleyGWTXTParser
-from express.parsers.apps.espresso import settings as espresso_settings
-from express.parsers.apps.espresso.formats.xml.xml_factory import find_xml_file
-from express.parsers.apps.espresso.formats.xml.xml_post64 import EspressoXMLParserPostV6_4
 from express.parsers.mixins.electronic import ElectronicDataMixin
-from express.parsers.settings import Constant
-from express.parsers.utils import cartesian_to_crystal_kpoints, get_band_edges
+from express.parsers.utils import get_band_edges
 
 
 class BerkeleyGWParser(BaseParser, ElectronicDataMixin):
     """
     BerkeleyGW parser class.
 
-    Reads the quasiparticle (GW) band structure that inteqp.x writes to bandstructure.dat. BerkeleyGW does not write
-    the lattice, which the k-points need to be converted to crystal coordinates; it is read from the Quantum ESPRESSO
-    XML of the mean-field calculation in the same job, whose last pw.x run computed the same k-points.
+    Reads the quasiparticle (GW) band structure that inteqp.x writes to eqp.dat, with the k-points in crystal
+    coordinates. Only files of BerkeleyGW are read, so the parser does not depend on the mean-field code.
     """
 
     def __init__(self, *args, **kwargs):
@@ -28,20 +21,6 @@ class BerkeleyGWParser(BaseParser, ElectronicDataMixin):
         self.work_dir = self.kwargs["work_dir"]
         self.stdout_file = self.kwargs.get("stdout_file")
         self.txt_parser = BerkeleyGWTXTParser(self.work_dir)
-
-    def _lattice_vectors_in_bohr(self) -> np.ndarray:
-        """
-        Returns the lattice vectors as rows, in bohr, from the mean-field Quantum ESPRESSO XML.
-        """
-        xml_file_path = find_xml_file(self.work_dir, espresso_settings.XML_DATA_FILE, is_sternheimer_gw=False)
-        if xml_file_path is None:
-            raise FileNotFoundError(
-                f"{espresso_settings.XML_DATA_FILE} not found in {self.work_dir}: the lattice is read from the "
-                "mean-field Quantum ESPRESSO calculation"
-            )
-        lattice = EspressoXMLParserPostV6_4(xml_file_path).final_lattice_vectors()
-        vectors = lattice["vectors"]
-        return np.array([vectors["a"], vectors["b"], vectors["c"]]) / Constant.BOHR
 
     def _read_number_of_valence_bands(self) -> int:
         """
@@ -58,16 +37,13 @@ class BerkeleyGWParser(BaseParser, ElectronicDataMixin):
         energy for a semiconductor or insulator, as the highest occupied level does in Quantum ESPRESSO.
 
         Raises ValueError for a metal (no band gap along the k-path): the GW Fermi level needs occupations, which
-        bandstructure.dat does not have.
+        eqp.dat does not have.
 
         Reference:
             func: express.parsers.mixins.electronic.ElectronicDataMixin.fermi_energy
         """
-        rows = self.txt_parser.band_structure_rows()
-        number_of_kpoints = len(band_structure.get_cartesian_kpoints(rows))
-        energies_by_spin = band_structure.get_energies_by_spin(
-            rows, number_of_kpoints, settings.QUASIPARTICLE_ENERGY_COLUMN
-        )
+        blocks = self.txt_parser.quasiparticle_energy_blocks()
+        energies_by_spin = band_structure.get_energies_by_spin(blocks, settings.QUASIPARTICLE_ENERGY_COLUMN)
         valence_band_maximum, conduction_band_minimum = get_band_edges(
             energies_by_spin, self._read_number_of_valence_bands()
         )
@@ -82,7 +58,7 @@ class BerkeleyGWParser(BaseParser, ElectronicDataMixin):
         Reference:
             func: express.parsers.mixins.electronic.ElectronicDataMixin.nspins
         """
-        return len(band_structure.get_spin_channels(self.txt_parser.band_structure_rows()))
+        return len(band_structure.get_spin_channels(self.txt_parser.quasiparticle_energy_blocks()))
 
     def eigenvalues_at_kpoints(self) -> list:
         """
@@ -92,12 +68,9 @@ class BerkeleyGWParser(BaseParser, ElectronicDataMixin):
         Reference:
             func: express.parsers.mixins.electronic.ElectronicDataMixin.eigenvalues_at_kpoints
         """
-        rows = self.txt_parser.band_structure_rows()
-        cartesian_kpoints = band_structure.get_cartesian_kpoints(rows)
-        crystal_kpoints = cartesian_to_crystal_kpoints(cartesian_kpoints, self._lattice_vectors_in_bohr())
-        energies_by_spin = band_structure.get_energies_by_spin(
-            rows, len(cartesian_kpoints), settings.QUASIPARTICLE_ENERGY_COLUMN
-        )
+        blocks = self.txt_parser.quasiparticle_energy_blocks()
+        crystal_kpoints = band_structure.get_crystal_kpoints(blocks)
+        energies_by_spin = band_structure.get_energies_by_spin(blocks, settings.QUASIPARTICLE_ENERGY_COLUMN)
         weight = 1.0 / len(crystal_kpoints)
         return [
             {

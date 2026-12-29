@@ -99,19 +99,6 @@ def _fortran_float(value):
     return float(value.replace("D", "E").replace("d", "e"))
 
 
-def cartesian_to_crystal_kpoints(cartesian_kpoints: np.ndarray, lattice_vectors_in_bohr: np.ndarray) -> np.ndarray:
-    """
-    Converts k-points from Cartesian coordinates (1/bohr) to crystal coordinates.
-
-    The crystal coordinate of k along reciprocal vector b_i is a_i . k / (2 pi), as a_i . b_j = 2 pi delta_ij.
-
-    Args:
-        cartesian_kpoints (ndarray): k-points of shape (number of k-points, 3), in 1/bohr.
-        lattice_vectors_in_bohr (ndarray): lattice vectors a_1, a_2, a_3 as rows, in bohr.
-    """
-    return cartesian_kpoints @ lattice_vectors_in_bohr.T / (2 * np.pi)
-
-
 def get_band_edges(energies_by_spin: Dict[float, np.ndarray], number_of_valence_bands: int) -> Tuple[float, float]:
     """
     Returns the valence band maximum and the conduction band minimum (eV) over all spins and k-points.

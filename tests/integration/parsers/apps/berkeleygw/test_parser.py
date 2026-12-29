@@ -21,7 +21,7 @@ PATH_CORNERS = [
 STEPS_BETWEEN_CORNERS = 10
 NUMBER_OF_KPOINTS = 101
 NUMBER_OF_BANDS = 14
-# E(QP) of the first rows of bandstructure.dat: band 1 at the first two k-points, and band 4 (the valence band
+# E(QP) of the band structure in eqp.dat: band 1 at the first two k-points, and band 4 (the valence band
 # maximum) at Γ
 FIRST_BAND_QUASIPARTICLE_ENERGIES = [-6.022549087, -5.979415054]
 VALENCE_BAND_INDEX = 3
@@ -46,8 +46,7 @@ class TestBerkeleyGWParser(IntegrationTestBase):
 
     def test_berkeleygw_kpoints_at_path_corners_in_crystal_coordinates(self):
         kpoints = [eigenvalues_at_kpoint["kpoint"] for eigenvalues_at_kpoint in self.parser.eigenvalues_at_kpoints()]
-        # bandstructure.dat writes the Cartesian k-points with 5 decimals
-        self.assertDeepAlmostEqual(kpoints[::STEPS_BETWEEN_CORNERS], PATH_CORNERS, places=4)
+        self.assertDeepAlmostEqual(kpoints[::STEPS_BETWEEN_CORNERS], PATH_CORNERS, places=9)
 
     def test_berkeleygw_quasiparticle_energies(self):
         eigenvalues_at_kpoints = self.parser.eigenvalues_at_kpoints()

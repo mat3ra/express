@@ -8,44 +8,56 @@ from express.parsers.apps.berkeleygw.formats import band_structure
 from express.parsers.apps.berkeleygw.formats.txt import BerkeleyGWTXTParser
 from express.parsers.apps.berkeleygw.parser import BerkeleyGWParser
 
-# Two k-points and two bands for each of two spin channels, in the order inteqp.x writes them: spin, then band,
-# then k-point. Columns: spin, band, kx, ky, kz, E(MF), E(QP), E(QP) - E(MF).
+# Two k-points, each with two bands for each of two spin channels: a header line (k-point in crystal coordinates and
+# number of rows), then the rows. Columns of the rows: spin, band, E(MF), E(QP).
 SPIN_POLARIZED_CONTENT = """\
-# spin    band          kx          ky          kz          E(MF)          E(QP)        Delta E
-#                        (Cartesian coordinates)             (eV)           (eV)           (eV)
-     1       1     0.00000     0.00000     0.00000   -5.0   -5.5   -0.5
-     1       1     0.10000     0.00000     0.00000   -4.0   -4.5   -0.5
-     1       2     0.00000     0.00000     0.00000    1.0    1.5    0.5
-     1       2     0.10000     0.00000     0.00000    2.0    2.5    0.5
-     2       1     0.00000     0.00000     0.00000   -5.1   -5.6   -0.5
-     2       1     0.10000     0.00000     0.00000   -4.1   -4.6   -0.5
-     2       2     0.00000     0.00000     0.00000    1.1    1.6    0.5
-     2       2     0.10000     0.00000     0.00000    2.1    2.6    0.5
+  0.000000000  0.000000000  0.000000000       4
+       1       1   -5.000000000   -5.500000000
+       1       2    1.000000000    1.500000000
+       2       1   -5.100000000   -5.600000000
+       2       2    1.100000000    1.600000000
+  0.100000000  0.000000000  0.000000000       4
+       1       1   -4.000000000   -4.500000000
+       1       2    2.000000000    2.500000000
+       2       1   -4.100000000   -4.600000000
+       2       2    2.100000000    2.600000000
 """
 
 
 class BerkeleyGWBandStructureTest(unittest.TestCase):
     def setUp(self):
         self.work_dir = tempfile.TemporaryDirectory()
-        with open(os.path.join(self.work_dir.name, "bandstructure.dat"), "w") as band_structure_handle:
-            band_structure_handle.write(SPIN_POLARIZED_CONTENT)
+        with open(os.path.join(self.work_dir.name, "eqp.dat"), "w") as energies_handle:
+            energies_handle.write(SPIN_POLARIZED_CONTENT)
         self.txt_parser = BerkeleyGWTXTParser(self.work_dir.name)
-        self.rows = self.txt_parser.band_structure_rows()
+        self.blocks = self.txt_parser.quasiparticle_energy_blocks()
 
     def tearDown(self):
         self.work_dir.cleanup()
 
     def test_reads_both_spin_channels(self):
-        self.assertEqual(band_structure.get_spin_channels(self.rows), [1, 2])
+        self.assertEqual(band_structure.get_spin_channels(self.blocks), [1, 2])
 
-    def test_takes_the_kpoints_from_one_band_of_one_spin_channel(self):
-        kpoints = band_structure.get_cartesian_kpoints(self.rows)
+    def test_reads_each_kpoint_once(self):
+        kpoints = band_structure.get_crystal_kpoints(self.blocks)
         np.testing.assert_allclose(kpoints, [[0.0, 0.0, 0.0], [0.1, 0.0, 0.0]])
 
     def test_arranges_energies_by_kpoint_and_band_for_each_spin(self):
-        energies_by_spin = band_structure.get_energies_by_spin(self.rows, 2, energy_column=6)
+        energies_by_spin = band_structure.get_energies_by_spin(self.blocks, energy_column=3)
         np.testing.assert_allclose(energies_by_spin[0.5], [[-5.5, 1.5], [-4.5, 2.5]])
         np.testing.assert_allclose(energies_by_spin[-0.5], [[-5.6, 1.6], [-4.6, 2.6]])
+
+    def test_arranges_energies_by_band_whatever_the_order_of_the_rows(self):
+        blocks = self.blocks[:, [0, 4, 2, 3, 1]]
+        energies_by_spin = band_structure.get_energies_by_spin(blocks, energy_column=3)
+        np.testing.assert_allclose(energies_by_spin[0.5], [[-5.5, 1.5], [-4.5, 2.5]])
+        np.testing.assert_allclose(energies_by_spin[-0.5], [[-5.6, 1.6], [-4.6, 2.6]])
+
+    def test_reports_an_incomplete_file(self):
+        with open(os.path.join(self.work_dir.name, "eqp.dat"), "w") as energies_handle:
+            energies_handle.writelines(SPIN_POLARIZED_CONTENT.splitlines(keepends=True)[:-1])
+        with self.assertRaisesRegex(ValueError, "eqp.dat is incomplete"):
+            self.txt_parser.quasiparticle_energy_blocks()
 
     def test_reads_number_of_valence_bands_of_the_fine_grid(self):
         content = "number_val_bands_coarse 6\nnumber_val_bands_fine 4\nnumber_cond_bands_fine 10\n"
@@ -63,14 +75,8 @@ class BerkeleyGWParserMissingFilesTest(unittest.TestCase):
     def tearDown(self):
         self.work_dir.cleanup()
 
-    def test_reports_a_missing_band_structure_file(self):
-        with self.assertRaisesRegex(FileNotFoundError, "bandstructure.dat"):
-            BerkeleyGWParser(work_dir=self.work_dir.name).eigenvalues_at_kpoints()
-
-    def test_reports_a_missing_mean_field_xml(self):
-        with open(os.path.join(self.work_dir.name, "bandstructure.dat"), "w") as band_structure_handle:
-            band_structure_handle.write(SPIN_POLARIZED_CONTENT)
-        with self.assertRaisesRegex(FileNotFoundError, "mean-field Quantum ESPRESSO"):
+    def test_reports_a_missing_quasiparticle_energies_file(self):
+        with self.assertRaisesRegex(FileNotFoundError, "eqp.dat"):
             BerkeleyGWParser(work_dir=self.work_dir.name).eigenvalues_at_kpoints()
 
 
@@ -81,8 +87,8 @@ class BerkeleyGWParserFermiEnergyTest(unittest.TestCase):
 
     def setUp(self):
         self.work_dir = tempfile.TemporaryDirectory()
-        with open(os.path.join(self.work_dir.name, "bandstructure.dat"), "w") as band_structure_handle:
-            band_structure_handle.write(SPIN_POLARIZED_CONTENT)
+        with open(os.path.join(self.work_dir.name, "eqp.dat"), "w") as energies_handle:
+            energies_handle.write(SPIN_POLARIZED_CONTENT)
 
     def tearDown(self):
         self.work_dir.cleanup()
@@ -98,11 +104,11 @@ class BerkeleyGWParserFermiEnergyTest(unittest.TestCase):
     def test_is_not_determined_for_a_metal(self):
         self.write_inteqp_input(1)
         metal_content = SPIN_POLARIZED_CONTENT.replace(
-            "     1       1     0.10000     0.00000     0.00000   -4.0   -4.5   -0.5",
-            "     1       1     0.10000     0.00000     0.00000   -4.0    3.0    7.0",
+            "       1       1   -4.000000000   -4.500000000",
+            "       1       1   -4.000000000    3.000000000",
         )
-        with open(os.path.join(self.work_dir.name, "bandstructure.dat"), "w") as band_structure_handle:
-            band_structure_handle.write(metal_content)
+        with open(os.path.join(self.work_dir.name, "eqp.dat"), "w") as energies_handle:
+            energies_handle.write(metal_content)
         with self.assertRaisesRegex(ValueError, "metal"):
             BerkeleyGWParser(work_dir=self.work_dir.name).fermi_energy()
 
