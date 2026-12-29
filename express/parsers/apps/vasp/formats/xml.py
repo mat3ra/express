@@ -1,6 +1,7 @@
 import string
-import numpy as np
 from operator import itemgetter
+
+import numpy as np
 
 from express.parsers.formats.xml import BaseXMLParser
 

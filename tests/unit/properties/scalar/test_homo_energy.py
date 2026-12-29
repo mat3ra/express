@@ -1,5 +1,5 @@
-from tests.unit import UnitTestBase
 from express.properties.scalar.homo_energy import HOMOEnergy
+from tests.unit import UnitTestBase
 
 HOMO_ENERGY = {"units": "eV", "name": "homo_energy", "value": 1}
 

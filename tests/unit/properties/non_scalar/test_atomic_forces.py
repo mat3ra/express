@@ -1,6 +1,6 @@
-from tests.unit import UnitTestBase
-from tests.fixtures.data import ATOMIC_FORCES_RAW_DATA
 from express.properties.non_scalar.atomic_forces import AtomicForces
+from tests.fixtures.data import ATOMIC_FORCES_RAW_DATA
+from tests.unit import UnitTestBase
 
 ATOMIC_FORCES = {
     "units": "eV/angstrom",

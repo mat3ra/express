@@ -1,6 +1,6 @@
-from tests.unit import UnitTestBase
-from tests.fixtures.data import PHONON_DISPERSIONS_RAW_DATA
 from express.properties.non_scalar.two_dimensional_plot.phonon_dispersions import PhononDispersions
+from tests.fixtures.data import PHONON_DISPERSIONS_RAW_DATA
+from tests.unit import UnitTestBase
 
 PHONON_DISPERSIONS = {
     "yDataSeries": [[-6e-06, -6.859784], [-6e-06, -6.859784]],

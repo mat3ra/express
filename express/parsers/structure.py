@@ -1,9 +1,9 @@
 import json
 
 import pymatgen as mg
-from pymatgen.core.structure import Structure
 from jarvis.core.atoms import Atoms
 from jarvis.io.vasp.inputs import Poscar
+from pymatgen.core.structure import Structure
 
 from express.parsers import BaseParser
 from express.parsers.mixins.ionic import IonicDataMixin
@@ -56,7 +56,7 @@ class StructureParser(BaseParser, IonicDataMixin):
             ]
             species = [element["value"] for element in parsed_basis["elements"]]
             coords = [coord["value"] for coord in parsed_basis["coordinates"]]
-            coords_are_cartesian = (parsed_basis["units"] == "cartesian")
+            coords_are_cartesian = parsed_basis["units"] == "cartesian"
 
             self.structure = Structure(
                 lattice=lattice_matrix,

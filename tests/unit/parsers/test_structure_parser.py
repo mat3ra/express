@@ -1,8 +1,8 @@
 import os
 
-from tests.unit import UnitTestBase
-from tests.fixtures.structural.references import LI_CIF_BASIS, SI_IBRAV_BASIS, SI_PRIMITIVE_LATTICE_A
 from express.parsers.structure import StructureParser
+from tests.fixtures.structural.references import LI_CIF_BASIS, SI_IBRAV_BASIS, SI_PRIMITIVE_LATTICE_A
+from tests.unit import UnitTestBase
 
 LI_CIF_PATH = os.path.join(os.path.dirname(__file__), "..", "..", "fixtures", "structural", "test-004", "Li.cif")
 

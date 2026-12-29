@@ -1,6 +1,6 @@
-from tests.unit import UnitTestBase
-from tests.fixtures.espresso.v7_2.references import HUBBARD_V_NN_PARAMS
 from express.properties.non_scalar.hubbard_v_nn import HubbardV_NN
+from tests.fixtures.espresso.v7_2.references import HUBBARD_V_NN_PARAMS
+from tests.unit import UnitTestBase
 
 HUBBARD_V_NN_REFERENCE = {
     "name": "hubbard_v_nn",

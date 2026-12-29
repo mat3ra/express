@@ -1,5 +1,5 @@
-from tests.unit import UnitTestBase
 from express.properties.scalar.total_energy import TotalEnergy
+from tests.unit import UnitTestBase
 
 TOTAL_ENERGY = {"units": "eV", "name": "total_energy", "value": 1}
 

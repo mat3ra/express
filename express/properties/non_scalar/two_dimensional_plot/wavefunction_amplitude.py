@@ -11,4 +11,3 @@ class WavefunctionAmplitude(TwoDimensionalPlotProperty):
         wavefunction_amplitude = self.parser.wavefunction_amplitude()
         self.xDataArray = wavefunction_amplitude[0]
         self.yDataSeries = [wavefunction_amplitude[1]]
-

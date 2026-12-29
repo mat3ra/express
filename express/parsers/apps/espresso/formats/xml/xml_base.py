@@ -60,8 +60,6 @@ class EspressoXMLParserBase(BaseXMLParser):
         bs_tag = self.root.find(self.band_structure_tag)
         return self._get_xml_tag_value(bs_tag.find(self.fermi_energy_tag)) * Constant.HARTREE
 
-
-
     def get_inverse_reciprocal_lattice_vectors(self):
         """
         Returns inverse reciprocal lattice vectors to convert cartesian (2pi/a) point to crystal.
@@ -69,5 +67,3 @@ class EspressoXMLParserBase(BaseXMLParser):
         reciprocal_lattice = self.final_lattice_vectors(reciprocal=True)
         lattice_array = [reciprocal_lattice["vectors"][i] for i in ["a", "b", "c"]]
         return np.linalg.inv(np.array(lattice_array))
-
-

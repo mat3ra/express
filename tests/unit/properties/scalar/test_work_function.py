@@ -1,5 +1,5 @@
-from tests.unit import UnitTestBase
 from express import ExPrESS
+from tests.unit import UnitTestBase
 
 WORK_FUNCTION = {"units": "eV", "name": "work_function", "value": 4.02}
 

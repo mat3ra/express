@@ -1,8 +1,8 @@
 from unittest.mock import MagicMock
 
-from tests.unit import UnitTestBase
 from express.properties.non_scalar.bandgaps import BandGaps
 from tests.fixtures.data import EIGENVALUES_AT_KPOINTS, IBZ_K_POINTS
+from tests.unit import UnitTestBase
 
 BAND_GAPS = {
     "eigenvalues": [

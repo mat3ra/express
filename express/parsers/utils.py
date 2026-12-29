@@ -1,7 +1,7 @@
 import os
 import re
-from typing import Dict, List, Optional, Tuple
 from pathlib import Path
+from typing import Dict, List, Optional, Tuple
 
 import numpy as np
 
@@ -82,7 +82,6 @@ def lattice_basis_to_poscar(lattice: dict, basis: dict, basis_units: str = "cart
             "\n".join([" ".join(["{0:14.9f}".format(v) for v in x["value"]]) for x in basis["coordinates"]]),
         ]
     )
-
 
 
 def _fortran_float(value):

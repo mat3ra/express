@@ -1,5 +1,5 @@
-from tests.unit import UnitTestBase
 from express.properties.scalar.zero_point_energy import ZeroPointEnergy
+from tests.unit import UnitTestBase
 
 ZERO_POINT_ENERGY = {"units": "eV", "name": "zero_point_energy", "value": 1}
 

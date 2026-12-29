@@ -1,7 +1,7 @@
 import os
 
 from express.parsers.structure import StructureParser
-from tests.fixtures.data import JVASP_677, SI, SiC, GE
+from tests.fixtures.data import GE, JVASP_677, SI, SiC
 from tests.integration import IntegrationTestBase
 
 

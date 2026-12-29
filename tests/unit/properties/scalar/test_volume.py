@@ -1,5 +1,5 @@
-from tests.unit import UnitTestBase
 from express.properties.scalar.volume import Volume
+from tests.unit import UnitTestBase
 
 VOLUME = {"units": "angstrom^3", "name": "volume", "value": 1}
 

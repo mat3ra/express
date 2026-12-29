@@ -1,5 +1,6 @@
-import warnings
 import importlib
+import warnings
+
 import numpy as np
 
 try:
@@ -7,10 +8,11 @@ try:
 except ModuleNotFoundError:
     __version__ = None
 
+from typing import Optional, Type, Union
+
 from express import settings
-from express.properties import BaseProperty
 from express.parsers import BaseParser
-from typing import Type, Optional, Union
+from express.properties import BaseProperty
 
 # disable pymatgen warnings
 warnings.filterwarnings("ignore")

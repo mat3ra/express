@@ -1,5 +1,5 @@
-from tests.unit import UnitTestBase
 from express.properties.scalar.thermal_correction_to_enthalpy import ThermalCorrectionToEnthalpy
+from tests.unit import UnitTestBase
 
 THERMAL_CORRECTION_TO_ENTHALPY = {
     "units": "kcal/mol",

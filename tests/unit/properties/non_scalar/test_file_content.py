@@ -1,6 +1,6 @@
-from tests.unit import UnitTestBase
 from express.properties.non_scalar.file_content import FileContent
 from tests.fixtures.data import FILE_CONTENT
+from tests.unit import UnitTestBase
 
 
 class FileContentTest(UnitTestBase):

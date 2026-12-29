@@ -1,5 +1,5 @@
-from tests.unit import UnitTestBase
 from express.properties.scalar.density import Density
+from tests.unit import UnitTestBase
 
 DENSITY = {"units": "g/cm^3", "name": "density", "value": 1}
 

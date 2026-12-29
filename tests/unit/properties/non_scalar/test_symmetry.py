@@ -1,6 +1,6 @@
-from tests.unit import UnitTestBase
-from tests.fixtures.data import SPACE_GROUP_SYMBOL
 from express.properties.non_scalar.symmetry import Symmetry
+from tests.fixtures.data import SPACE_GROUP_SYMBOL
+from tests.unit import UnitTestBase
 
 SYMMETRY = {"spaceGroupSymbol": "Fd-3m", "tolerance": {"value": 0.3, "units": "angstrom"}, "name": "symmetry"}
 

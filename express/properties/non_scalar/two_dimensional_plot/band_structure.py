@@ -1,8 +1,8 @@
 import numpy as np
 
+from express.properties.non_scalar.two_dimensional_plot import TwoDimensionalPlotProperty
 from express.properties.utils import eigenvalues
 from express.settings import ZERO_WEIGHT_KPOINT_THRESHOLD
-from express.properties.non_scalar.two_dimensional_plot import TwoDimensionalPlotProperty
 
 
 class BandStructure(TwoDimensionalPlotProperty):

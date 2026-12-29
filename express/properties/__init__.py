@@ -1,5 +1,6 @@
-from mat3ra.esse import ESSE
 from abc import abstractmethod
+
+from mat3ra.esse import ESSE
 
 from express.mixins import RoundNumericValuesMixin
 

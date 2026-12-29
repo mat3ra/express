@@ -1,14 +1,15 @@
+import io
 import os
 import re
-import io
-import numpy as np
 from pathlib import Path
 from typing import Dict, Optional
 
-from express.parsers.utils import find_file
-from express.parsers.settings import Constant, GENERAL_REGEX, ATOMIC_REGEX
+import numpy as np
+
 from express.parsers.apps.espresso import settings
 from express.parsers.formats.txt import BaseTXTParser
+from express.parsers.settings import ATOMIC_REGEX, GENERAL_REGEX, Constant
+from express.parsers.utils import find_file
 
 ORBITS = {"s": [""], "p": ["z", "x", "y"], "d": ["z2", "zx", "zy", "x2-y2", "xy"]}
 
@@ -1043,14 +1044,10 @@ class EspressoTXTParser(BaseTXTParser):
                 {
                     "id": int(cols[0]),
                     "atomicSpecies": cols[1],
-                    "orbitalName": next(
-                        (item["orbitalName"] for item in u_dict if item["newLabel"] == cols[1]), "nl"
-                    ),
+                    "orbitalName": next((item["orbitalName"] for item in u_dict if item["newLabel"] == cols[1]), "nl"),
                     "id2": int(cols[2]),
                     "atomicSpecies2": cols[3],
-                    "orbitalName2": next(
-                        (item["orbitalName"] for item in u_dict if item["newLabel"] == cols[3]), "nl"
-                    ),
+                    "orbitalName2": next((item["orbitalName"] for item in u_dict if item["newLabel"] == cols[3]), "nl"),
                     "distance": float(cols[4]),
                     "value": float(cols[5]),
                 }

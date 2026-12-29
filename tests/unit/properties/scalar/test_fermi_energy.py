@@ -1,5 +1,5 @@
-from tests.unit import UnitTestBase
 from express.properties.scalar.fermi_energy import FermiEnergy
+from tests.unit import UnitTestBase
 
 FERMI_ENERGY = {"units": "eV", "name": "fermi_energy", "value": 1}
 

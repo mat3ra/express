@@ -11,12 +11,12 @@ def get_xml_parser(
 ) -> EspressoXMLParserBase:
     """
     Get XML parser for espresso. Only supports post-6.4 versions.
-    
+
     Args:
         parser_version: Version string (unused, kept for compatibility)
         work_dir: Working directory
         is_sternheimer_gw: Whether this is a Sternheimer GW calculation
-        
+
     Returns:
         EspressoXMLParserPostV6_4 instance
     """

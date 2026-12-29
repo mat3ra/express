@@ -1,11 +1,12 @@
 import os
-from express.parsers.settings import Constant
+
 from express.parsers import BaseParser
+from express.parsers.apps.nwchem import settings
+from express.parsers.apps.nwchem.formats.txt import NwchemTXTParser
+from express.parsers.mixins.electronic import ElectronicDataMixin
 from express.parsers.mixins.ionic import IonicDataMixin
 from express.parsers.mixins.reciprocal import ReciprocalDataMixin
-from express.parsers.mixins.electronic import ElectronicDataMixin
-from express.parsers.apps.nwchem.formats.txt import NwchemTXTParser
-from express.parsers.apps.nwchem import settings
+from express.parsers.settings import Constant
 
 
 class NwchemParser(BaseParser, IonicDataMixin, ElectronicDataMixin, ReciprocalDataMixin):

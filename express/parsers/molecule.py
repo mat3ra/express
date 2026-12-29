@@ -1,10 +1,11 @@
-import ase.io
-import rdkit.Chem
 from io import StringIO
 from typing import Dict, Tuple
 
-from express.parsers.structure import StructureParser
+import ase.io
+import rdkit.Chem
+
 from express.parsers.settings import ASE_FORMATS
+from express.parsers.structure import StructureParser
 
 
 class MoleculeParser(StructureParser):

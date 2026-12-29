@@ -1,7 +1,8 @@
 import os
-import yaml
 import unittest
+
 import numpy as np
+import yaml
 
 
 class TestBase(unittest.TestCase):
