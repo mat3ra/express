@@ -1,5 +1,5 @@
-from tests.unit import UnitTestBase
 from express.properties.scalar.scalar_property_context import ScalarPropertyFromContext
+from tests.unit import UnitTestBase
 
 VALENCE_BAND_OFFSET = {"units": "eV", "name": "valence_band_offset", "value": 1}
 

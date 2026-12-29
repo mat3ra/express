@@ -1,6 +1,6 @@
-from tests.unit import UnitTestBase
-from tests.fixtures.data import DOS_RAW_DATA
 from express.properties.non_scalar.two_dimensional_plot.density_of_states import DensityOfStates
+from tests.fixtures.data import DOS_RAW_DATA
+from tests.unit import UnitTestBase
 
 DOS = {
     "legend": [

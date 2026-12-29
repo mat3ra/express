@@ -1,6 +1,6 @@
-from express.parsers.settings import Constant
 from express.parsers.apps.nwchem import settings
 from express.parsers.formats.txt import BaseTXTParser
+from express.parsers.settings import Constant
 from express.parsers.utils import _fortran_float
 
 

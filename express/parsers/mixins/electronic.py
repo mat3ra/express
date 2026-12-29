@@ -1,7 +1,7 @@
+from abc import abstractmethod
+
 import numpy as np
 from pymatgen.core.structure import Structure
-
-from abc import abstractmethod
 
 
 class ElectronicDataMixin(object):

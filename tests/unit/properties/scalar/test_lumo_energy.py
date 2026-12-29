@@ -1,5 +1,5 @@
-from tests.unit import UnitTestBase
 from express.properties.scalar.lumo_energy import LUMOEnergy
+from tests.unit import UnitTestBase
 
 LUMO_ENERGY = {"units": "eV", "name": "lumo_energy", "value": 1}
 

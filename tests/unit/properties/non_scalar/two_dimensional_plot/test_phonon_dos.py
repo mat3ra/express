@@ -1,6 +1,6 @@
-from tests.unit import UnitTestBase
-from tests.fixtures.data import PHONON_DOS_RAW_DATA
 from express.properties.non_scalar.two_dimensional_plot.phonon_dos import PhononDOS
+from tests.fixtures.data import PHONON_DOS_RAW_DATA
+from tests.unit import UnitTestBase
 
 PHONON_DOS = {
     "yDataSeries": [[0.0, 1.7269000451847205e-08, 6.90749999421314e-08]],

@@ -1,8 +1,9 @@
 from unittest.mock import MagicMock
-import numpy as np
-from tests.unit import UnitTestBase
-from express.properties.non_scalar.two_dimensional_plot.average_potential_profile import AveragePotentialProfile
 
+import numpy as np
+
+from express.properties.non_scalar.two_dimensional_plot.average_potential_profile import AveragePotentialProfile
+from tests.unit import UnitTestBase
 
 AVG_POTENTIAL = {
     "name": "average_potential_profile",

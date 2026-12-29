@@ -1,6 +1,6 @@
 # ruff: noqa: F403,F405
 from express.parsers.apps.espresso.parser import EspressoParser
-from tests.fixtures.espresso.v7_2.references import HUBBARD_U_PARAMS, HUBBARD_V_PARAMS, HUBBARD_V_NN_PARAMS
+from tests.fixtures.espresso.v7_2.references import HUBBARD_U_PARAMS, HUBBARD_V_NN_PARAMS, HUBBARD_V_PARAMS
 from tests.integration import IntegrationTestBase
 
 

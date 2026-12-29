@@ -1,4 +1,5 @@
 import re
+
 import numpy as np
 from pymatgen.io.vasp import Outcar
 

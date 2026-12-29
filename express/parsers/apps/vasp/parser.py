@@ -1,15 +1,16 @@
 import os
+
 import numpy as np
 
 from express.parsers import BaseParser
 from express.parsers.apps.vasp import settings
-from express.parsers.mixins.ionic import IonicDataMixin
 from express.parsers.apps.vasp.formats.txt import VaspTXTParser
 from express.parsers.apps.vasp.formats.xml import VaspXMLParser
-from express.parsers.mixins.reciprocal import ReciprocalDataMixin
-from express.parsers.mixins.electronic import ElectronicDataMixin
-from express.parsers.utils import find_file, find_files_by_name_substring
 from express.parsers.apps.vasp.settings import NEB_DIR_PREFIX, NEB_STD_OUT_FILE
+from express.parsers.mixins.electronic import ElectronicDataMixin
+from express.parsers.mixins.ionic import IonicDataMixin
+from express.parsers.mixins.reciprocal import ReciprocalDataMixin
+from express.parsers.utils import find_file, find_files_by_name_substring
 
 
 class VaspParser(BaseParser, IonicDataMixin, ElectronicDataMixin, ReciprocalDataMixin):

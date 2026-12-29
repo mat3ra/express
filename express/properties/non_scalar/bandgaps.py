@@ -1,8 +1,10 @@
-import numpy as np
-from typing import Tuple
 from copy import deepcopy
-from express.properties.utils import eigenvalues
+from typing import Tuple
+
+import numpy as np
+
 from express.properties.non_scalar import NonScalarProperty
+from express.properties.utils import eigenvalues
 
 PRECISION_MAP = {
     # decimal places

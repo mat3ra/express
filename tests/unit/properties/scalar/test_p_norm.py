@@ -1,6 +1,6 @@
-from tests.unit import UnitTestBase
 from express.properties.scalar.p_norm import PNorm
 from tests.fixtures.data import ELEMENTAL_RATIOS_RAW_DATA
+from tests.unit import UnitTestBase
 
 P_NORM = {"degree": 0, "name": "p-norm", "value": 2}
 

@@ -3,7 +3,7 @@
 
 # ExPreSS
 
-Exabyte Property Extractor, Sourcer, Serializer (ExPreSS) is a Python package to extract material- and simulation-related properties and serialize them according to the Exabyte Data Convention (EDC) outlined in [Exabyte Source of Schemas and Examples (ESSE)](https://github.com/Exabyte-io/exabyte-esse). 
+Exabyte Property Extractor, Sourcer, Serializer (ExPreSS) is a Python package to extract material- and simulation-related properties and serialize them according to the Exabyte Data Convention (EDC) outlined in [Exabyte Source of Schemas and Examples (ESSE)](https://github.com/mat3ra/esse).
 
 ## 1. Overview
 
@@ -189,7 +189,7 @@ Desirable features for implementation:
 
 ## Links
 
-1. [Excellent Source of Schemas and Examples (ESSE), Github Repository](https://github.com/exabyte-io/esse)
-1. [Vienna Ab-initio Simulation Package (VASP), official website](https://cms.mpi.univie.ac.at/vasp/)
+1. [Essential Source of Schemas and Examples (ESSE), Github Repository](https://github.com/mat3ra/esse)
+1. [Vienna Ab-initio Simulation Package (VASP), official website](https://www.vasp.at/)
 1. [Quantum ESPRESSO, Official Website](https://www.quantum-espresso.org/)
 1. [JARVIS NIST](https://pages.nist.gov/jarvis/)

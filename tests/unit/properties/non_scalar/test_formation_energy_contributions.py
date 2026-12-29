@@ -1,6 +1,5 @@
-from tests.unit import UnitTestBase
-
 from express.properties.non_scalar.non_scalar_property_context import NonScalarPropertyFromContext
+from tests.unit import UnitTestBase
 
 COMPOUND_CONTRIBUTION = {
     "formula": "SiC",

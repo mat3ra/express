@@ -1,15 +1,14 @@
 repos:
-  - repo: https://github.com/Exabyte-io/pre-commit-hooks
-    rev: 2023.6.28
+  - repo: https://github.com/mat3ra/pre-commit-hooks
+    rev: 2026.12.29-0
     hooks:
       - id: ruff
+        # The hook selects its rules here, which overrides the selection in pyproject.toml
+        args: ["--select=E,F,INP001"]
       - id: black
       - id: isort
       - id: check-yaml
       - id: end-of-file-fixer
+        exclude: ^tests/fixtures/
       - id: trailing-whitespace
-  - repo: https://github.com/lk16/detect-missing-init
-    rev: v0.1.6
-    hooks:
-    - id: detect-missing-init
-      args: [ "--python-folders", "express" ]
+        exclude: ^tests/fixtures/

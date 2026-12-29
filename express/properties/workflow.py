@@ -1,7 +1,8 @@
-from express.properties import BaseProperty
-import os
 import copy
-from typing import Dict, Any
+import os
+from typing import Any, Dict
+
+from express.properties import BaseProperty
 
 
 class WorkflowProperty(BaseProperty):

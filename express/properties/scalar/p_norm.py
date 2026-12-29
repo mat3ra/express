@@ -1,4 +1,5 @@
 import math
+
 from express.properties.scalar import ScalarProperty
 
 

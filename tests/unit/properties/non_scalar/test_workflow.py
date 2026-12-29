@@ -1,9 +1,19 @@
 from unittest import mock
 
-from tests.unit import UnitTestBase
 from express.properties.workflow import PyMLTrainAndPredictWorkflow
-from tests.fixtures.pyML.data import WORKFLOW_TRAIN, WORKFLOW_PREDICT, NAME, PARSER, ARGS, WORK_DIR, UPLOAD_DIR
-from tests.fixtures.pyML.data import CONTEXT_DIR_RELATIVE_PATH, OBJECT_STORAGE_DATA, MOCK_BASENAMES
+from tests.fixtures.pyML.data import (
+    ARGS,
+    CONTEXT_DIR_RELATIVE_PATH,
+    MOCK_BASENAMES,
+    NAME,
+    OBJECT_STORAGE_DATA,
+    PARSER,
+    UPLOAD_DIR,
+    WORK_DIR,
+    WORKFLOW_PREDICT,
+    WORKFLOW_TRAIN,
+)
+from tests.unit import UnitTestBase
 
 
 class WorkflowTest(UnitTestBase):

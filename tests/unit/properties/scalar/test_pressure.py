@@ -1,5 +1,5 @@
-from tests.unit import UnitTestBase
 from express.properties.scalar.pressure import Pressure
+from tests.unit import UnitTestBase
 
 PRESSURE = {"units": "kbar", "name": "pressure", "value": 1}
 

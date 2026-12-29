@@ -1,6 +1,7 @@
-from typing import Type, Any
-from express.properties.scalar import ScalarProperty
+from typing import Any, Type
+
 from express.parsers import BaseParser
+from express.properties.scalar import ScalarProperty
 
 
 class ScalarPropertyFromContext(ScalarProperty):

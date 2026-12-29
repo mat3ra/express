@@ -1,6 +1,6 @@
-from tests.unit import UnitTestBase
-from tests.fixtures.data import TOTAL_ENERGY_CONTRIBUTIONS_RAW_DATA
 from express.properties.non_scalar.total_energy_contributions import TotalEnergyContributions
+from tests.fixtures.data import TOTAL_ENERGY_CONTRIBUTIONS_RAW_DATA
+from tests.unit import UnitTestBase
 
 TOTAL_ENERGY_CONTRIBUTIONS = {
     "name": "total_energy_contributions",

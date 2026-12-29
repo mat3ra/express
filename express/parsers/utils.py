@@ -1,7 +1,9 @@
 import os
 import re
-from typing import Optional, List
 from pathlib import Path
+from typing import Dict, List, Optional, Tuple
+
+import numpy as np
 
 
 def find_file(name: str, path: str) -> Optional[str]:
@@ -82,7 +84,6 @@ def lattice_basis_to_poscar(lattice: dict, basis: dict, basis_units: str = "cart
     )
 
 
-
 def _fortran_float(value):
     """
     Converts a Fortran-formatted float string (e.g. "-1.234D+01", double-precision
@@ -95,3 +96,23 @@ def _fortran_float(value):
         float
     """
     return float(value.replace("D", "E").replace("d", "e"))
+
+
+def get_band_edges(energies_by_spin: Dict[float, np.ndarray], number_of_valence_bands: int) -> Tuple[float, float]:
+    """
+    Returns the valence band maximum and the conduction band minimum (eV) over all spins and k-points.
+
+    Args:
+        energies_by_spin (dict): energies of shape (number of k-points, number of bands), keyed by spin, with the
+            bands in ascending order.
+        number_of_valence_bands (int): number of valence bands, the lowest bands listed.
+    """
+    number_of_bands = next(iter(energies_by_spin.values())).shape[1]
+    if not 0 < number_of_valence_bands < number_of_bands:
+        raise ValueError(
+            f"{number_of_valence_bands} valence bands and at least one conduction band are needed for the band "
+            f"edges; the band structure has {number_of_bands} bands"
+        )
+    valence_band_maximum = max(energies[:, number_of_valence_bands - 1].max() for energies in energies_by_spin.values())
+    conduction_band_minimum = min(energies[:, number_of_valence_bands].min() for energies in energies_by_spin.values())
+    return float(valence_band_maximum), float(conduction_band_minimum)

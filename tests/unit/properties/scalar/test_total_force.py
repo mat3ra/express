@@ -1,5 +1,5 @@
-from tests.unit import UnitTestBase
 from express.properties.scalar.total_force import TotalForce
+from tests.unit import UnitTestBase
 
 TOTAL_FORCE = {"units": "eV/angstrom", "name": "total_force", "value": 1}
 

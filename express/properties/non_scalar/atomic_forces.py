@@ -1,5 +1,5 @@
-from express.properties.utils import to_array_with_ids
 from express.properties.non_scalar import NonScalarProperty
+from express.properties.utils import to_array_with_ids
 
 
 class AtomicForces(NonScalarProperty):

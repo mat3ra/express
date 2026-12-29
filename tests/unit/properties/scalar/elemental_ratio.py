@@ -1,6 +1,6 @@
-from tests.unit import UnitTestBase
-from tests.fixtures.data import ELEMENTAL_RATIOS_RAW_DATA
 from express.properties.scalar.elemental_ratio import ElementalRatio
+from tests.fixtures.data import ELEMENTAL_RATIOS_RAW_DATA
+from tests.unit import UnitTestBase
 
 ELEMENTAL_RATIO = {"name": "elemental_ratio", "value": 0.4, "element": "Ge"}
 
