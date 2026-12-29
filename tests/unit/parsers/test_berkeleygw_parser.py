@@ -47,16 +47,6 @@ class BerkeleyGWBandStructureTest(unittest.TestCase):
         np.testing.assert_allclose(energies_by_spin[0.5], [[-5.5, 1.5], [-4.5, 2.5]])
         np.testing.assert_allclose(energies_by_spin[-0.5], [[-5.6, 1.6], [-4.6, 2.6]])
 
-    def test_band_edges_span_both_spins(self):
-        energies_by_spin = band_structure.get_energies_by_spin(self.rows, 2, energy_column=6)
-        # Highest band-1 energy over both spins (-4.5, spin up) and lowest band-2 energy (1.5, spin up)
-        self.assertEqual(band_structure.get_band_edges(energies_by_spin, 1), (-4.5, 1.5))
-
-    def test_band_edges_need_a_conduction_band(self):
-        energies_by_spin = band_structure.get_energies_by_spin(self.rows, 2, energy_column=6)
-        with self.assertRaisesRegex(ValueError, "at least one conduction band"):
-            band_structure.get_band_edges(energies_by_spin, 2)
-
     def test_reads_number_of_valence_bands_of_the_fine_grid(self):
         content = "number_val_bands_coarse 6\nnumber_val_bands_fine 4\nnumber_cond_bands_fine 10\n"
         self.assertEqual(self.txt_parser.number_of_valence_bands(content), 4)
@@ -64,12 +54,6 @@ class BerkeleyGWBandStructureTest(unittest.TestCase):
     def test_reports_an_inteqp_input_without_number_of_valence_bands(self):
         with self.assertRaisesRegex(ValueError, "number_val_bands_fine"):
             self.txt_parser.number_of_valence_bands("number_cond_bands_fine 10\n")
-
-    def test_converts_cartesian_kpoints_to_crystal_coordinates(self):
-        # Simple cubic lattice of side 2 pi bohr: the reciprocal vectors have length 1/bohr, so crystal equals Cartesian
-        lattice_vectors = 2 * np.pi * np.eye(3)
-        kpoints = np.array([[0.5, 0.0, 0.0], [0.5, 0.5, 0.5]])
-        np.testing.assert_allclose(band_structure.cartesian_to_crystal_kpoints(kpoints, lattice_vectors), kpoints)
 
 
 class BerkeleyGWParserMissingFilesTest(unittest.TestCase):

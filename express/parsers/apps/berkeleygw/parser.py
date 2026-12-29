@@ -11,6 +11,7 @@ from express.parsers.apps.espresso.formats.xml.xml_factory import find_xml_file
 from express.parsers.apps.espresso.formats.xml.xml_post64 import EspressoXMLParserPostV6_4
 from express.parsers.mixins.electronic import ElectronicDataMixin
 from express.parsers.settings import Constant
+from express.parsers.utils import cartesian_to_crystal_kpoints, get_band_edges
 
 
 class BerkeleyGWParser(BaseParser, ElectronicDataMixin):
@@ -67,7 +68,7 @@ class BerkeleyGWParser(BaseParser, ElectronicDataMixin):
         energies_by_spin = band_structure.get_energies_by_spin(
             rows, number_of_kpoints, settings.QUASIPARTICLE_ENERGY_COLUMN
         )
-        valence_band_maximum, conduction_band_minimum = band_structure.get_band_edges(
+        valence_band_maximum, conduction_band_minimum = get_band_edges(
             energies_by_spin, self._read_number_of_valence_bands()
         )
         if conduction_band_minimum <= valence_band_maximum:
@@ -93,9 +94,7 @@ class BerkeleyGWParser(BaseParser, ElectronicDataMixin):
         """
         rows = self.txt_parser.band_structure_rows()
         cartesian_kpoints = band_structure.get_cartesian_kpoints(rows)
-        crystal_kpoints = band_structure.cartesian_to_crystal_kpoints(
-            cartesian_kpoints, self._lattice_vectors_in_bohr()
-        )
+        crystal_kpoints = cartesian_to_crystal_kpoints(cartesian_kpoints, self._lattice_vectors_in_bohr())
         energies_by_spin = band_structure.get_energies_by_spin(
             rows, len(cartesian_kpoints), settings.QUASIPARTICLE_ENERGY_COLUMN
         )
