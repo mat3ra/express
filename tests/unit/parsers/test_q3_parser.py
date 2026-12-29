@@ -16,15 +16,42 @@ DENSITY_OF_STATES_RECORD = {
     "legend": [],
 }
 
+FCC_EDGE = 3.866976
 
-def write_results(work_dir: str, records: list) -> None:
+
+def silicon_material(first_atom_position: list) -> dict:
     """
-    Writes records as the properties.records of "<work_dir>/outdir/q3_results.json".
+    Two silicon atoms as q3 writes them: angstrom lattice vectors without lattice.a, crystal basis.
+    """
+    half_edge = FCC_EDGE / 2
+    return {
+        "lattice": {
+            "vectors": {
+                "a": [0.0, half_edge, half_edge],
+                "b": [half_edge, 0.0, half_edge],
+                "c": [half_edge, half_edge, 0.0],
+                "units": "angstrom",
+            }
+        },
+        "basis": {
+            "units": "crystal",
+            "elements": [{"id": 1, "value": "Si"}, {"id": 2, "value": "Si"}],
+            "coordinates": [{"id": 1, "value": first_atom_position}, {"id": 2, "value": [0.125, 0.125, 0.125]}],
+        },
+    }
+
+
+def write_results(work_dir: str, records: list, material: dict = None) -> None:
+    """
+    Writes records as the properties.records of "<work_dir>/outdir/q3_results.json", the material as its structure.
     """
     outdir = os.path.join(work_dir, "outdir")
     os.makedirs(outdir)
+    results = {"properties": {"records": records}}
+    if material:
+        results["structure"] = {"material": material}
     with open(os.path.join(outdir, "q3_results.json"), "w") as results_file:
-        json.dump({"properties": {"records": records}}, results_file)
+        json.dump(results, results_file)
 
 
 class Q3ParserDensityOfStatesTest(unittest.TestCase):
@@ -103,6 +130,50 @@ class Q3ParserDensityOfStatesTest(unittest.TestCase):
                 json.dump({"properties": {"records": []}}, other_results_file)
             with self.assertRaises(ValueError):
                 Q3Parser(work_dir=work_dir).dos()
+
+
+class Q3ParserStructureTest(unittest.TestCase):
+    """
+    Covers the structures of a q3 relaxation: the convergence_ionic record holds one material per ionic step, the
+    first being the starting geometry, and structure.material is the last.
+    """
+
+    STARTING_POSITION = [0.883, 0.875, 0.875]
+    RELAXED_POSITION = [0.875, 0.875, 0.875]
+
+    def setUp(self):
+        self.work_dir = tempfile.TemporaryDirectory()
+        positions = [self.STARTING_POSITION, [0.88, 0.875, 0.875], self.RELAXED_POSITION]
+        steps = [{"energy": -1.0, "structure": silicon_material(position)} for position in positions]
+        record = {"name": "convergence_ionic", "units": "eV", "data": steps}
+        write_results(self.work_dir.name, [record], silicon_material(self.RELAXED_POSITION))
+
+    def tearDown(self):
+        self.work_dir.cleanup()
+
+    def first_atom_in_crystal(self, **structure_flag):
+        material = ExPrESS("q3", work_dir=self.work_dir.name).property("material", **structure_flag)
+        return material["basis"]["coordinates"][0]["value"]
+
+    def test_initial_structure_is_the_first_ionic_step(self):
+        for actual, expected in zip(self.first_atom_in_crystal(is_initial_structure=True), self.STARTING_POSITION):
+            self.assertAlmostEqual(actual, expected, places=5)
+
+    def test_final_structure_is_the_structure_of_the_results(self):
+        for actual, expected in zip(self.first_atom_in_crystal(is_final_structure=True), self.RELAXED_POSITION):
+            self.assertAlmostEqual(actual, expected, places=5)
+
+    def test_convergence_ionic_has_one_entry_per_step(self):
+        steps = ExPrESS("q3", work_dir=self.work_dir.name).property("convergence_ionic")["data"]
+        self.assertEqual(len(steps), 3)
+        self.assertEqual(steps[0]["structure"]["basis"]["units"], "angstrom")
+
+    def test_results_without_the_record_have_the_same_initial_and_final_structure(self):
+        with tempfile.TemporaryDirectory() as work_dir:
+            write_results(work_dir, [], silicon_material(self.RELAXED_POSITION))
+            parser = Q3Parser(work_dir=work_dir)
+            self.assertEqual(parser.initial_basis(), parser.final_basis())
+            self.assertEqual(parser.initial_lattice_vectors(), parser.final_lattice_vectors())
 
 
 if __name__ == "__main__":
